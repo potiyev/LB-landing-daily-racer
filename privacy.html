@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy | Loop Break Racing: Mini Racer</title>
-  <meta name="description" content="Privacy policy for Loop Break Racing: Mini Racer. No ads, no analytics, no third-party tracking." />
+  <meta name="description" content="Privacy policy for Loop Break Racing: Mini Racer. No ads, no tracking, no data sold. Anonymous stats you can switch off, and how to delete your data." />
   <link rel="canonical" href="https://loopbreakracer.com/privacy.html" />
   <meta property="og:site_name" content="Loop Break Racing: Mini Racer" />
   <meta property="og:url" content="https://loopbreakracer.com/privacy.html" />
@@ -46,20 +46,20 @@
 
     <section>
       <h1 style="font-size: 22px; margin-top: 32px; margin-bottom: 16px;">Privacy Policy</h1>
-      <p class="last-updated">Last updated: 2026-05-23</p>
-      <p class="lead">This policy explains how Loop Break Racing: Mini Racer handles your data. The short version: we don't run ads, we don't use analytics, and we don't share your data with anyone.</p>
+      <p class="last-updated">Last updated: 2026-12-08</p>
+      <p class="lead">This policy explains how Loop Break Racing: Mini Racer handles your data. The short version: we don't run ads, we don't track you, we don't sell your data, and the only usage stats we collect are anonymous and can be switched off.</p>
     </section>
 
     <section>
       <h2>The Simple Version</h2>
-      <p>Loop Break is built privacy-first. We only collect what we absolutely need to make the game work — basically, your nickname and lap times for the global leaderboard. Everything else lives on your device.</p>
+      <p>Loop Break is built privacy-first. We only collect what we absolutely need to make the game work — basically, your nickname and lap times for the global leaderboard, plus anonymous stats that help us fix bugs. Everything else lives on your device.</p>
     </section>
 
     <section>
       <h2>What We DON'T Collect</h2>
       <ul class="pixel-list">
         <li>We don't show ads, so we don't share data with ad networks</li>
-        <li>We don't run any analytics or telemetry SDK</li>
+        <li>We don't collect your advertising ID or any identifier that follows you between apps</li>
         <li>We don't track you across apps or websites</li>
         <li>We don't collect your real name, email, phone number, or address</li>
         <li>We don't access your contacts, photos, microphone, or precise location</li>
@@ -75,6 +75,10 @@
         <li>Your lap time and the seed of the daily track you ran</li>
         <li>Your country code (derived from your device locale, not your IP)</li>
         <li>An anonymous device identifier we generate locally — not your IDFA or advertising ID</li>
+        <li>Your driver profile: livery, badge, tagline, XP and unlocks, so they show next to your times</li>
+        <li>If you're signed in to Game Center (iPhone) or Google Play Games (Android), your player ID from that service</li>
+        <li>A recording of your racing line on your best laps (a "ghost"), so other drivers can challenge it</li>
+        <li>If you turn on challenge alerts, a push notification token, so we can tell you when someone beats your time</li>
       </ul>
       <p>That's it. We don't store your IP address, your email, or any account credentials. If you never play online, none of this leaves your device.</p>
     </section>
@@ -86,9 +90,24 @@
         <li>Your game progress — Gauntlet progress (saved run, XP, patches), daily streak</li>
         <li>Your settings — audio levels, haptics, control preferences, theme</li>
         <li>Your local personal-best times</li>
-        <li>Your Game Center handle (managed by Apple, not us)</li>
       </ul>
-      <p>Uninstalling the app deletes all of this. There is nothing in the cloud to migrate.</p>
+      <p>Uninstalling the app deletes all of this.</p>
+    </section>
+
+    <section>
+      <h2>Anonymous Usage Stats &amp; Crash Reports</h2>
+      <p>To find bugs and see which parts of the game people enjoy, the app sends anonymous usage stats and crash reports through Aptabase, a privacy-focused analytics service:</p>
+      <ul>
+        <li>Which screens you open, races started and finished, and lap times</li>
+        <li>Crash reports and errors</li>
+        <li>Basic device info: app version, operating system version and language</li>
+      </ul>
+      <p>These stats have no account, device ID or advertising ID attached, and sessions aren't linked to each other, so they can't be traced back to you. They never include your nickname or your Game Center or Play Games profile. You can turn them off at any time in <strong>Settings → Privacy</strong>, and the app then stops sending them.</p>
+    </section>
+
+    <section>
+      <h2>Purchases</h2>
+      <p>Optional purchases (Supporters Pack, Gauntlet gear) are handled entirely by the App Store or Google Play. We never see your payment details; we only receive confirmation of what was bought so the game can unlock it.</p>
     </section>
 
     <section>
@@ -98,17 +117,61 @@
 
     <section>
       <h2>Data Sharing</h2>
-      <p>We do not share, sell, rent, or trade your data with any third party. The only outbound data transfer is to Supabase (our database host), which stores leaderboard records on our behalf. Supabase is bound by its own privacy policy and contracted as a data processor only.</p>
+      <p>We do not share, sell, rent, or trade your data with any third party. We use a few service providers that process data only on our behalf:</p>
+      <ul>
+        <li>Supabase, our database host, stores leaderboard records and driver profiles</li>
+        <li>Aptabase receives the anonymous usage stats and crash reports described above</li>
+        <li>Expo, Apple and Google deliver challenge alerts if you turn them on</li>
+      </ul>
     </section>
 
     <section>
       <h2>What You Can Control</h2>
       <ul class="pixel-list">
         <li>Skip online play entirely — the game is fully playable offline</li>
-        <li>Reset your online profile from in-app settings at any time</li>
+        <li>Turn off anonymous usage stats and challenge alerts in Settings</li>
+        <li>Ask us to delete all your online data (see below)</li>
         <li>Disable Game Center / Play Games sign-in in your device settings</li>
         <li>Uninstall the app to wipe all local data</li>
       </ul>
+    </section>
+
+    <section id="delete-your-data">
+      <h2>Delete Your Data</h2>
+      <p>
+        Loop Break Racing: Mini Racer has no accounts. You can still ask us, Loop Break, to delete
+        everything the game has sent to our servers.
+      </p>
+
+      <h3>How to ask</h3>
+      <ol>
+        <li>Email <a href="mailto:loopbreak-feedback@pm.me?subject=Delete%20my%20data">loopbreak-feedback@pm.me</a> with the subject <strong>Delete my data</strong>.</li>
+        <li>Include your driver name as it appears on the leaderboard and whether you play on iPhone or Android. If you remember them, add your country and roughly when you last raced, so we find the right driver.</li>
+        <li>We reply to confirm, and delete your data within 30 days of your email.</li>
+      </ol>
+
+      <h3>What we delete</h3>
+      <ul>
+        <li>Your driver profile: driver name, country, livery, badge and tagline, XP and unlocks, the anonymous device ID the game created, and any linked Game Center or Google Play Games ID.</li>
+        <li>All your lap times and results: daily races, Legacy tracks, club circuits and Sprint Gauntlet runs.</li>
+        <li>Your saved ghost laps and your challenge history.</li>
+        <li>Your push notification token, so challenge alerts stop.</li>
+      </ul>
+
+      <h3>What we keep</h3>
+      <p>
+        Nothing tied to you. Anonymous usage statistics and crash reports carry no driver name or
+        device ID, so they can't be traced back to you and aren't part of a deletion.
+        Achievements and leaderboards inside Game Center or Google Play Games are held by Apple or
+        Google; manage them in those services.
+      </p>
+
+      <h3>Data on your phone</h3>
+      <p>
+        Settings, local best times and progress stored only on your phone are removed when you
+        uninstall the game. If you race online again after a deletion, the game starts a new,
+        empty driver profile.
+      </p>
     </section>
 
     <section>
