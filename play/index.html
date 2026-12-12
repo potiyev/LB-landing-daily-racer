@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get Loop Break Racing: Mini Racer on iPhone, iPad or Android</title>
+  <meta name="description" content="One link, both stores. Opens the App Store on iPhone and iPad, Google Play on Android, and shows both plus a QR code on a computer." />
+  <meta name="theme-color" content="#0D0E12" />
+
+  <!-- noindex, follow: this is the link players share, not a page that should
+       compete with the home page in search. It stays out of sitemap.xml but is
+       NOT disallowed in robots.txt, because a blocked URL is never fetched and
+       the noindex would never be read. -->
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://loopbreakracer.com/play" />
+
+  <!-- Chat apps fetch this URL to build the link preview, so it needs its own card. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Loop Break Racing: Mini Racer" />
+  <meta property="og:url" content="https://loopbreakracer.com/play" />
+  <meta property="og:title" content="Get Loop Break Racing: Mini Racer" />
+  <meta property="og:description" content="A new track every day, one lap, one world leaderboard. Free on iPhone, iPad and Android." />
+  <meta property="og:image" content="https://loopbreakracer.com/assets/feature-graphic.png" />
+  <meta property="og:image:width" content="1024" />
+  <meta property="og:image:height" content="500" />
+  <meta property="og:image:alt" content="Loop Break Racing: Mini Racer, a pixel race car on a looping track." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Get Loop Break Racing: Mini Racer" />
+  <meta name="twitter:description" content="A new track every day, one lap, one world leaderboard. Free on iPhone, iPad and Android." />
+  <meta name="twitter:image" content="https://loopbreakracer.com/assets/feature-graphic.png" />
+
+  <!-- ==========================================================================
+       The one link. loopbreakracer.com/play is what the game puts in every
+       shared lap and challenge, so a friend on either platform lands in the
+       right store.
+
+       What renders below is the computer experience: both stores and a QR
+       code. This script runs before the body is parsed and, on a phone,
+       replaces the page before anything paints.
+
+         - No JavaScript means the store page below: nothing breaks.
+         - No <meta http-equiv="refresh">: it can only name one destination.
+         - It reads only the user agent, locally. Nothing is sent anywhere
+           before the jump, and this page has no analytics.
+       ======================================================================== -->
+  <script>
+  (function () {
+    'use strict';
+
+    var IOS_URL  = 'https://apps.apple.com/us/app/loop-break-fast-lap-racing/id6755713660';
+    var PLAY_ID  = 'com.vladimirdesigns.redlinerace';
+    var PLAY_URL = 'https://play.google.com/store/apps/details?id=' + PLAY_ID;
+    // Set to false if the Play listing is ever not public: Android visitors
+    // then stay on this page instead of being sent to a Google 404.
+    var PLAY_LIVE = true;
+    // App Store Connect campaign provider token. It belongs to the developer
+    // account (Pour Investments LLC), not to one app, so `ct` can be built
+    // from the incoming utm_campaign instead of a hand-made link per campaign.
+    var APPLE_PROVIDER_TOKEN = '119256570';
+    // `ct` when the link has no utm_* on it (typed in, read off a screen).
+    var DEFAULT_CAMPAIGN = 'play-link';
+
+    var ua = navigator.userAgent || '';
+    var params = new URLSearchParams(location.search);
+
+    // 1. Explicit override for testing from any device: ?to=ios|android|web
+    var forced = (params.get('to') || '').toLowerCase();
+
+    // 2. Link-preview crawlers are never redirected, or the card they build
+    //    would be the store's page instead of this one.
+    var isBot = /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|twitterbot|slackbot|linkedinbot|whatsapp|discordbot|telegram|embedly|quora link preview|pinterest|applebot|bingpreview|skypeuripreview|vkshare|lighthouse/i.test(ua);
+
+    // 3. Platform. iPadOS 13+ reports a desktop Safari UA, so the tell is a
+    //    Mac platform with a touchscreen, which no real Mac has.
+    var isAndroid = /android/i.test(ua) && !/windows phone/i.test(ua);
+    var isIOS = /iPad|iPhone|iPod/i.test(ua) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    var target =
+      forced === 'ios'     ? 'ios' :
+      forced === 'android' ? 'android' :
+      forced === 'web'     ? null :
+      isBot                ? null :
+      isAndroid            ? 'android' :
+      isIOS                ? 'ios' :
+                             null;
+    if (target === 'android' && !PLAY_LIVE) target = null;
+    if (!target) return;
+
+    // Android in-app browsers (Instagram, Reddit, Facebook, TikTok, plain
+    // WebViews) often refuse to open another app from a redirect nobody
+    // tapped. There the page shows one Google Play button whose tap opens
+    // the Play Store app. Chrome Custom Tabs look like Chrome and redirect.
+    var inAppAndroid = target === 'android' && forced !== 'android' &&
+      /; wv\)|Reddit|Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|Snapchat|Line\/|Twitter/i.test(ua);
+
+    // 4. Pass utm_* on in the format each store reads.
+    var utm = new URLSearchParams();
+    params.forEach(function (value, key) {
+      if (key.lastIndexOf('utm_', 0) === 0 && value) utm.append(key, value);
+    });
+    var ref = utm.toString();
+
+    var url;
+    if (target === 'android') {
+      // Play shows `referrer` in Console acquisition reports.
+      url = PLAY_URL + (ref ? '&referrer=' + encodeURIComponent(ref) : '');
+    } else {
+      // Apple's campaign parameters: `ct` is the campaign column in App Store
+      // Connect; `mt=8` marks an app link.
+      url = IOS_URL;
+      var campaign = params.get('utm_campaign') || params.get('utm_source') || DEFAULT_CAMPAIGN;
+      if (APPLE_PROVIDER_TOKEN && campaign) {
+        url += '?pt=' + encodeURIComponent(APPLE_PROVIDER_TOKEN) +
+               '&ct=' + encodeURIComponent(campaign.slice(0, 40)) +
+               '&mt=8';
+      }
+    }
+
+    if (inAppAndroid) {
+      var intent = 'intent://details?id=' + PLAY_ID +
+        (ref ? '&referrer=' + encodeURIComponent(ref) : '') +
+        '#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' +
+        encodeURIComponent(url) + ';end';
+      document.documentElement.className += ' inapp-android';
+      document.addEventListener('DOMContentLoaded', function () {
+        var a = document.querySelector('.store-google');
+        if (a) a.href = intent;
+      });
+      return;
+    }
+
+    // replace(), not assign(): Back from the store must not land here again
+    // and be thrown forward a second time.
+    location.replace(url);
+  })();
+  </script>
+
+  <link rel="icon" type="image/png" href="../assets/app-icon.png" />
+  <link rel="apple-touch-icon" href="../assets/app-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="../theme-toggle.js" defer></script>
+  <style>
+    /* Page-specific only; the hero, buttons and footer come from styles.css. */
+    .store-qr { margin: 40px auto 0; text-align: center; }
+    .store-qr img {
+      width: 168px; height: 168px; display: block; margin: 0 auto 12px;
+      border: 3px solid var(--border-strong); image-rendering: pixelated;
+    }
+    .store-qr p { color: var(--text-muted); font-size: 22px; }
+    /* In an Android in-app browser, show only the Play button. */
+    .inapp-android .store-apple,
+    .inapp-android .store-qr { display: none; }
+    /* A phone never needs the QR code. */
+    @media (max-width: 640px) { .store-qr { display: none; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <nav class="nav" aria-label="Primary">
+    <div class="container nav-inner">
+      <div class="nav-brand"><a href="../index.html">LOOP BREAK</a></div>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../support.html">Support</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
+      </ul>
+      <button class="theme-toggle" type="button" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true">☀</span>
+        <span class="theme-toggle-label">Light mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container" id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="play-title">
+      <img src="../assets/app-icon.png" alt="Loop Break app icon" class="app-icon" width="128" height="128" />
+      <h1 id="play-title">Get Loop Break Racing</h1>
+      <p class="tagline">A new track every day. One lap. One world leaderboard. Free on iPhone, iPad and Android.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary store-apple" href="https://apps.apple.com/us/app/loop-break-fast-lap-racing/id6755713660?pt=119256570&amp;ct=play-page&amp;mt=8">Download on the App Store</a>
+        <a class="btn btn-primary store-google" href="https://play.google.com/store/apps/details?id=com.vladimirdesigns.redlinerace&amp;referrer=utm_source%3Dloopbreakracer.com%26utm_medium%3Dwebsite%26utm_campaign%3Dplay-page">Get it on Google Play</a>
+      </div>
+      <div class="store-qr">
+        <img src="../assets/play-qr.svg" alt="QR code for loopbreakracer.com/play" width="168" height="168" />
+        <p>Scan with your phone's camera to open your store.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 Loop Break</p>
+      <nav aria-label="Footer">
+        <a href="../privacy.html">Privacy</a> ·
+        <a href="../support.html">Support</a> ·
+        <span class="email">loopbreak-feedback at pm.me</span>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

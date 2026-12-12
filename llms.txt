@@ -1,6 +1,6 @@
 # Loop Break Racing: Mini Racer
 
-> A retro pixel racing game for iPhone and iPad with a new procedurally
+> A retro pixel racing game for iPhone, iPad and Android with a new procedurally
 > generated track every day. Everyone in the world races the same daily track
 > and chases the fastest lap time on one global leaderboard. Also known as
 > "Mini Loop Racer".
@@ -8,7 +8,7 @@
 This file is a plain-text summary of loopbreakracer.com. The same facts are on
 the pages linked below, which are the source.
 
-**Names.** The App Store lists the game as "Loop Break Racing: Mini Racer". It
+**Names.** The App Store and Google Play list the game as "Loop Break Racing: Mini Racer". It
 has also been listed as "Loop Break Racing: Hot Laps" and "Loop Break: Fast Lap
 Racing", and people sometimes search for it as "Mini Loop Racer" or just "Loop
 Break". Non-English storefronts use a translated subtitle. All are the same game
@@ -27,19 +27,22 @@ one-handed arcade time trial built around learning a short loop of corners.
   down your hull. Fill the XP bar to pick upgrade parts (steering, speed, armor,
   a bolt gun and more). Most laps wins on the global Gauntlet leaderboard.
 
-Also: Game Center, daily streaks, an offline score queue, car liveries and
+Also: Game Center (iPhone) and Google Play Games (Android), daily streaks, an offline score queue, car liveries and
 decals, light and dark themes, and 10 languages (English, French, Italian,
 Spanish, Turkish, German, Portuguese, Japanese, Traditional Chinese, Arabic).
 
 ## Price and platforms
-- iPhone and iPad (iOS), on the App Store. Free to download and play.
+- iPhone and iPad (iOS), on the App Store, and Android phones, on Google Play.
+  Free to download and play.
 - No ads. Optional Supporters Packs and a weekly supporter subscription support
   a solo developer; Gauntlet Gear packs let you retry a wrecked lap. None of
   them make your car faster.
 
 ## Links
 - Home: https://loopbreakracer.com/
+- Download (opens the right store for your device): https://loopbreakracer.com/play
 - App Store: https://apps.apple.com/us/app/loop-break-fast-lap-racing/id6755713660
+- Google Play: https://play.google.com/store/apps/details?id=com.vladimirdesigns.redlinerace
 - Support and FAQ: https://loopbreakracer.com/support.html
 - Privacy policy: https://loopbreakracer.com/privacy.html
 - Contact: loopbreak-feedback at pm.me
