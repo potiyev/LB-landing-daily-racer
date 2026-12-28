@@ -40,8 +40,9 @@
 
          - No JavaScript means the store page below: nothing breaks.
          - No <meta http-equiv="refresh">: it can only name one destination.
-         - It reads only the user agent, locally. Nothing is sent anywhere
-           before the jump, and this page has no analytics.
+         - It reads only the user agent and the link's own tags. One anonymous
+           event goes to Aptabase when the link came from a post on X or
+           Threads (step 5). Every other visit sends nothing.
        ======================================================================== -->
   <script>
   (function () {
@@ -59,6 +60,15 @@
     var APPLE_PROVIDER_TOKEN = '119256570';
     // `ct` when the link has no utm_* on it (typed in, read off a screen).
     var DEFAULT_CAMPAIGN = 'play-link';
+
+    // Tap counter. The key of the website's own app in Aptabase (US region).
+    // It only allows writing, so it is safe in a public page. Empty = off.
+    var APTABASE_KEY = '';
+    var APTABASE_URL = 'https://us.aptabase.com/api/v0/event';
+    // The utm_source values that count as a tap. privacy.html names them too.
+    var COUNTED_SOURCES = ['x', 'threads'];
+    // Longest a phone waits for the counter before going to the store.
+    var COUNT_WAIT_MS = 400;
 
     var ua = navigator.userAgent || '';
     var params = new URLSearchParams(location.search);
@@ -106,10 +116,47 @@
                 '&mt=8';
     }
 
+    // 5. Count the tap, then call next() once: when Aptabase answers, when it
+    //    fails, or after COUNT_WAIT_MS, whichever is first. A visit that isn't
+    //    counted calls next() at once.
+    function countTap(next) {
+      var source = params.get('utm_source');
+      if (!APTABASE_KEY || isBot || !window.fetch ||
+          COUNTED_SOURCES.indexOf(source) === -1) return next();
+
+      var done = false;
+      function go() { if (!done) { done = true; next(); } }
+      setTimeout(go, COUNT_WAIT_MS);
+      try {
+        fetch(APTABASE_URL, {
+          method: 'POST',
+          keepalive: true, // finishes even if the page is already gone
+          credentials: 'omit',
+          headers: { 'Content-Type': 'application/json', 'App-Key': APTABASE_KEY },
+          body: JSON.stringify({
+            timestamp: new Date().toISOString(),
+            // Random and not kept on the device, so visits can't be linked.
+            sessionId: Math.floor(Date.now() / 1000) +
+                       ('0000000' + Math.floor(Math.random() * 1e8)).slice(-8),
+            eventName: 'play_link_opened',
+            systemProps: {
+              locale: navigator.language || '',
+              isDebug: !!forced, // ?to= tests land in Aptabase's debug view
+              appVersion: '',
+              sdkVersion: 'loopbreak-play@1'
+            },
+            props: { source: source, device: target || 'computer' }
+          })
+        }).then(go, go);
+      } catch (e) { go(); }
+    }
+    function nothing() {}
+
     // No jump (a computer): the visitor picks a button below, so a tagged link
     // (/play?utm_source=x) has to reach the buttons too. Without a tag they
     // keep the play-page links written in the HTML.
     if (!target) {
+      countTap(nothing);
       if (ref) {
         document.addEventListener('DOMContentLoaded', function () {
           var apple = document.querySelector('.store-apple');
@@ -131,6 +178,7 @@
     var url = target === 'android' ? playUrl : iosUrl;
 
     if (inAppAndroid) {
+      countTap(nothing);
       var intent = 'intent://details?id=' + PLAY_ID +
         (ref ? '&referrer=' + encodeURIComponent(ref) : '') +
         '#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' +
@@ -145,7 +193,7 @@
 
     // replace(), not assign(): Back from the store must not land here again
     // and be thrown forward a second time.
-    location.replace(url);
+    countTap(function () { location.replace(url); });
   })();
   </script>
 
