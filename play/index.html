@@ -85,14 +85,6 @@
       isIOS                ? 'ios' :
                              null;
     if (target === 'android' && !PLAY_LIVE) target = null;
-    if (!target) return;
-
-    // Android in-app browsers (Instagram, Reddit, Facebook, TikTok, plain
-    // WebViews) often refuse to open another app from a redirect nobody
-    // tapped. There the page shows one Google Play button whose tap opens
-    // the Play Store app. Chrome Custom Tabs look like Chrome and redirect.
-    var inAppAndroid = target === 'android' && forced !== 'android' &&
-      /; wv\)|Reddit|Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|Snapchat|Line\/|Twitter/i.test(ua);
 
     // 4. Pass utm_* on in the format each store reads.
     var utm = new URLSearchParams();
@@ -101,21 +93,42 @@
     });
     var ref = utm.toString();
 
-    var url;
-    if (target === 'android') {
-      // Play shows `referrer` in Console acquisition reports.
-      url = PLAY_URL + (ref ? '&referrer=' + encodeURIComponent(ref) : '');
-    } else {
-      // Apple's campaign parameters: `ct` is the campaign column in App Store
-      // Connect; `mt=8` marks an app link.
-      url = IOS_URL;
-      var campaign = params.get('utm_campaign') || params.get('utm_source') || DEFAULT_CAMPAIGN;
-      if (APPLE_PROVIDER_TOKEN && campaign) {
-        url += '?pt=' + encodeURIComponent(APPLE_PROVIDER_TOKEN) +
-               '&ct=' + encodeURIComponent(campaign.slice(0, 40)) +
-               '&mt=8';
-      }
+    // Play shows `referrer` in Console acquisition reports.
+    var playUrl = PLAY_URL + (ref ? '&referrer=' + encodeURIComponent(ref) : '');
+
+    // Apple's campaign parameters: `ct` is the campaign column in App Store
+    // Connect (30 characters at most); `mt=8` marks an app link.
+    var campaign = params.get('utm_campaign') || params.get('utm_source') || DEFAULT_CAMPAIGN;
+    var iosUrl = IOS_URL;
+    if (APPLE_PROVIDER_TOKEN && campaign) {
+      iosUrl += '?pt=' + encodeURIComponent(APPLE_PROVIDER_TOKEN) +
+                '&ct=' + encodeURIComponent(campaign.slice(0, 30)) +
+                '&mt=8';
     }
+
+    // No jump (a computer): the visitor picks a button below, so a tagged link
+    // (/play?utm_source=x) has to reach the buttons too. Without a tag they
+    // keep the play-page links written in the HTML.
+    if (!target) {
+      if (ref) {
+        document.addEventListener('DOMContentLoaded', function () {
+          var apple = document.querySelector('.store-apple');
+          var google = document.querySelector('.store-google');
+          if (apple) apple.href = iosUrl;
+          if (google) google.href = playUrl;
+        });
+      }
+      return;
+    }
+
+    // Android in-app browsers (Instagram, Reddit, Facebook, TikTok, plain
+    // WebViews) often refuse to open another app from a redirect nobody
+    // tapped. There the page shows one Google Play button whose tap opens
+    // the Play Store app. Chrome Custom Tabs look like Chrome and redirect.
+    var inAppAndroid = target === 'android' && forced !== 'android' &&
+      /; wv\)|Reddit|Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|Snapchat|Line\/|Twitter/i.test(ua);
+
+    var url = target === 'android' ? playUrl : iosUrl;
 
     if (inAppAndroid) {
       var intent = 'intent://details?id=' + PLAY_ID +
